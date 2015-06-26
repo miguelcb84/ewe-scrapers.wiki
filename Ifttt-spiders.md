@@ -1,5 +1,8 @@
 # Ifttt spiders
 
+Two Ifttt spiders have been developed a channel spider and a recipe spider. 
+These are described here.
+
 ## Ifttt channel spider
 
 This spider crawls ifttt and extracts all information of all channels 
