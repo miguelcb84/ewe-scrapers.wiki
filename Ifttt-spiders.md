@@ -10,6 +10,19 @@ The preferred spider for scraping channels is `ifttt_channels`, and the preferre
 This spider crawls ifttt and extracts all information of all channels 
 linked in the channel index page (/channels).
         
+
+**Class:** IftttChannelSpider
+
+**Spider name:** ifttt_channels
+
+**Starting url:** https://ifttt.com/channels/
+    
+#### Usage:
+
+    scrapy crawl ifttt_channels
+
+    scrapy crawl ifttt_channels -t jinja -o output/ifttt_channels.rdf
+
 This spider requires no authentication.
         
 This is a complex crawler that extracts information from different pages:
@@ -17,7 +30,7 @@ This is a complex crawler that extracts information from different pages:
 * First, from channels-index-page (/channels) the links of the 
   channel pages as well as the category of each of them is extracted.
 * Second, from the channel page, the rest of the information about the 
-  channel is extracted, and also, the links to the relted triggers and 
+  channel is extracted, and also, the links to the related triggers and 
   actions.
 * Finally the trigger and action pages are scraped and the information 
   from events and actions is appended to the channel. 
@@ -42,47 +55,18 @@ The sequence of requests is handled as follows:
    (particularly, the `loader` object used). That request is returned
    to be processed by scrapy.
 3. Then, the callback method is called once the data is scraped from 
-   the requested url. This, constructs a Event/Action item that is 
+   the requested URL. This, constructs a Event/Action item that is 
    given to the channel loader (from the meta). The next request is 
    popped from the list, and steps 2 and 3 are repeated until the 
    sequence is empty. Helper method `_dispatch_request` is in charge of
    handling the sequences.
 
-**Class:** IftttChannelSpider
-
-**Spider name:** ifttt_channels
-
-**Starting url:** https://ifttt.com/channels/
-    
-#### Usage:
-
-    scrapy crawl ifttt_channels
-
-    scrapy crawl ifttt_channels -t jinja -o output/ifttt_channels.rdf
 
 
 ## Ifttt Rule spider (by id)
 
 This spider scrapes ifttt recipe pages to extract the rules.
-        
-The strategy followed consist on getting the recipes by id. 
-The url of the recipe consist on an id and a slug, however giving the 
-id, the server redirects to the correct recipe url is that exists.
-Thus, the spider hit all recipe ids and scrapes those that exist.
-        
-This spider requires authentication since a the information provided 
-by the recipes is different whether the user is logged in or not. 
-        
-The crawling sequence is as follows:
-        
-  1. Hit the login page (/login) and perform a login using a `FormRequest`. 
-     That includes the "authenticity_token".
-  2. If login process fails, the process is over. We know it failed if it 
-     redirects to the login page again.
-  3. If the login process suceeded the recipe urls are scraped one by one, 
-     using its simple pattern /recipes/<count>. In those cases the recipe 
-     exist, the response will redirect to the url of the recipe.
-  4. Once the url of each recipe is reached, the rule is scraped
+
 
 **Class:** IftttRulesSpider
 
@@ -94,17 +78,37 @@ The crawling sequence is as follows:
 
   * username: the username credential.
   * password: the password for the given username.
-  * num_rules: the maximun number of rules to be scraped (this is used to iterate from rule with id 1 until the rule with the given id)
+  * num_rules: the maximum number of rules to be scraped (this is used to iterate from rule with id 1 until the rule with the given id)
 
 #### Usage:
 
     scrapy crawl ifttt_rules -a username=<username> -a password=<password>
 
     scrapy crawl ifttt_rules -a username=<username> -a password=<password> -a num_rules=100000 -t csv -o ifttt_rules.com
+        
+The strategy followed consist on getting the recipes by id. 
+The URL of the recipe consist on an id and a slug, however giving the 
+id, the server redirects to the correct recipe URL is that exists.
+Thus, the spider hit all recipe ids and scrapes those that exist.
+        
+This spider requires authentication since a the information provided 
+by the recipes is different whether the user is logged in or not. 
+        
+The crawling sequence is as follows:
+        
+  1. Hit the login page (/login) and perform a login using a `FormRequest`. 
+     That includes the "authenticity_token".
+  2. If login process fails, the process is over. We know it failed if it 
+     redirects to the login page again.
+  3. If the login process succeeded the recipe URLs are scraped one by one, 
+     using its simple pattern /recipes/<count>. In those cases the recipe 
+     exist, the response will redirect to the URL of the recipe.
+  4. Once the URL of each recipe is reached, the rule is scraped
+
 
 ## Ifttt Rule spider (by pages)
 
-This spider has to imitate the ajax requests made by the client in order to get the next recipes. Otherwise, the server always returns the same recipes.
+This spider crawls the pages of the recipe directory to extract the recipe pages.
 
 **Class:** IftttPagesSpider
 
@@ -123,3 +127,6 @@ This spider has to imitate the ajax requests made by the client in order to get 
     scrapy crawl ifttt_rule_pages -a username=<username> -a password=<password>
 
     scrapy crawl ifttt_rule_pages -a username=<username> -a password=<password> -a max_page=100 -t csv -o ifttt_rules.com
+
+This spider has to imitate the ajax requests made by the client in order to get the next recipes. Otherwise, the server always returns the same recipes.
+
