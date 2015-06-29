@@ -45,3 +45,79 @@ The sequence of requests is handled as follows:
    popped from the list, and steps 2 and 3 are repeated until the 
    sequence is empty. Helper method `_dispatch_request` is in charge of
    handling the sequences.
+
+**Class:** IftttChannelSpider
+
+**Spider name:** ifttt_channels
+
+**Starting url:** https://ifttt.com/channels/
+    
+#### Usage:
+
+    scrapy crawl ifttt_channels
+
+    scrapy crawl ifttt_channels -t jinja -o output/ifttt_channels.rdf
+
+
+## Ifttt Rule spider (by id)
+
+This spider scrapes ifttt recipe pages to extract the rules.
+        
+The strategy followed consist on getting the recipes by id. 
+The url of the recipe consist on an id and a slug, however giving the 
+id, the server redirects to the correct recipe url is that exists.
+Thus, the spider hit all recipe ids and scrapes those that exist.
+        
+This spider requires authentication since a the information provided 
+by the recipes is different whether the user is logged in or not. 
+        
+The crawling sequence is as follows:
+        
+  1. Hit the login page (/login) and perform a login using a `FormRequest`. 
+     That includes the "authenticity_token".
+  2. If login process fails, the process is over. We know it failed if it 
+     redirects to the login page again.
+  3. If the login process suceeded the recipe urls are scraped one by one, 
+     using its simple pattern /recipes/<count>. In those cases the recipe 
+     exist, the response will redirect to the url of the recipe.
+  4. Once the url of each recipe is reached, the rule is scraped
+
+**Class:** IftttRulesSpider
+
+**Spider name:** ifttt_rules
+
+**Starting url:** https://ifttt.com/login/
+
+**Spider args:**
+
+  * username: the username credential.
+  * password: the password for the given username.
+  * num_rules: the maximun number of rules to be scraped (this is used to iterate from rule with id 1 until the rule with the given id)
+
+#### Usage:
+
+    scrapy crawl ifttt_rules -a username=<username> -a password=<password>
+
+    scrapy crawl ifttt_rules -a username=<username> -a password=<password> -a num_rules=100000 -t csv -o ifttt_rules.com
+
+## Ifttt Rule spider (by pages)
+
+This spider has to imitate the ajax requests made by the client in order to get the next recipes. Otherwise, the server always returns the same recipes.
+
+**Class:** IftttPagesSpider
+
+**Spider name:** ifttt_rule_pages
+
+**Starting url:** https://ifttt.com/login/
+
+**Spider args:**
+
+  * username: the username credential.
+  * password: the password for the given username.
+  * max_page: the number of pages crawled.
+
+#### Usage:
+
+    scrapy crawl ifttt_rule_pages -a username=<username> -a password=<password>
+
+    scrapy crawl ifttt_rule_pages -a username=<username> -a password=<password> -a max_page=100 -t csv -o ifttt_rules.com
