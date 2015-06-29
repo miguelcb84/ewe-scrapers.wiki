@@ -1,7 +1,9 @@
 # Ifttt spiders
 
-Two Ifttt spiders have been developed a channel spider and a recipe spider. 
-These are described here.
+Three Ifttt spiders have been developed a channel spider and two recipe spiders (with two crawling strategies). 
+
+The preferred spider for scraping channels is `ifttt_channels`, and the preferred spider for scraping channels is `ifttt_rules`.
+
 
 ## Ifttt channel spider
 
