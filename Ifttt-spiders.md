@@ -67,7 +67,6 @@ The sequence of requests is handled as follows:
 
 This spider scrapes ifttt recipe pages to extract the rules.
 
-
 **Class:** IftttRulesSpider
 
 **Spider name:** ifttt_rules
@@ -78,13 +77,14 @@ This spider scrapes ifttt recipe pages to extract the rules.
 
   * username: the username credential.
   * password: the password for the given username.
-  * num_rules: the maximum number of rules to be scraped (this is used to iterate from rule with id 1 until the rule with the given id)
+  * from_rule: the lowest limit of the range of rule ids that are considered
+  * to_rule: the highest limit of the range of rule ids that are considered
 
 #### Usage:
 
     scrapy crawl ifttt_rules -a username=<username> -a password=<password>
 
-    scrapy crawl ifttt_rules -a username=<username> -a password=<password> -a num_rules=100000 -t csv -o ifttt_rules.com
+    scrapy crawl ifttt_rules -a username=<username> -a password=<password> -a to_rule=100000 -t csv -o ifttt_rules.com
         
 The strategy followed consist on getting the recipes by id. 
 The URL of the recipe consist on an id and a slug, however giving the 
@@ -105,6 +105,7 @@ The crawling sequence is as follows:
      exist, the response will redirect to the URL of the recipe.
   4. Once the URL of each recipe is reached, the rule is scraped
 
+The parameters `from_rule` and `to_rule` configure the range of rule ids that are considered in the process.
 
 ## Ifttt Rule spider (by pages)
 
