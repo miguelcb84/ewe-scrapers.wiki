@@ -42,4 +42,19 @@ The crawling strategy consist on sequentially consult the API until all pages of
 
 This strategy allows the spider to always ask for all zapps, regardless the list of zapps increases.
 
+The matching between the zapier api fields and scraping fields is as follows (*zapier_field > crapy_field*):
 
+|  Zapier field 	         | Scrapy item field  |
+|---	                         |---	              |
+| object['title']                | 'title'  	      |
+| object['description']          | 'description'      |
+| contextualize(object['url'])   | 'id'  	      |
+| contextualize(object['url'])   | 'url'  	      |
+| object['read_data']['action']  | 'event'  	      |
+| object['read_data']['selected_api']  | 'event_channel'     |
+| object['write_data']['action']  | 'action'  	      |
+| object['write_data']['selected_api']  | 'action_channel'  	      |
+| object['write_data']['params']  | 'rule'  	      |
+| object['used_human']           | 'times_used'  	      |
+| object['used_score']           | 'times_favorite'  	      |
+| "http://zapier.com"            | 'supported_by'  	      |
